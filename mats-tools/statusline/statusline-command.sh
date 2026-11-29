@@ -415,6 +415,20 @@ if [ -n "${STATUSLINE_EXTRA:-}" ]; then
   [ -n "$extra_str" ] && extra_str="${sep}${extra_str}"
 fi
 
+# --- Schnappschuss je Session (für andere Anzeigen, z. B. eine Handy-Seite) -----
+# Modell, Effort, Kontext-% und Kosten dieser Session als kleine JSON-Datei; höchstens alle 10 s neu.
+# ~/.cache/claude-statusline/<session_id>.json — nur lokal, nichts verlässt den Rechner.
+snap_id=$(echo "$input" | jq -r '.session_id // empty')
+if [ -n "$snap_id" ]; then
+  snap="$HOME/.cache/claude-statusline/$snap_id.json"
+  if [ $(( $(date +%s) - $(mtime "$snap") )) -ge 10 ]; then
+    mkdir -p "${snap%/*}" 2>/dev/null
+    echo "$input" | jq -c '{ts: (now|floor), model: (.model.display_name // null), effort: (.effort.level // null),
+        ctx: (.context_window.used_percentage // null), cost_usd: (.cost.total_cost_usd // null)}' \
+      > "$snap.tmp" 2>/dev/null && mv "$snap.tmp" "$snap" 2>/dev/null
+  fi
+fi
+
 # --- render ------------------------------------------------------------------
 # Jedes Segment trägt seinen Trenner vorn; am Zeilenanfang wird er abgeschnitten.
 # Zeile 1: Verzeichnis / Git / Modell (+ Effort) / Session-Timer
