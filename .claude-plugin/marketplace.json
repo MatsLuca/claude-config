@@ -3,14 +3,14 @@
   "name": "claude-config",
   "description": "Mats' Claude-Code-Werkzeugkasten — ein Plugin (mats-tools), das sich durch die Arbeit mit ihm selbst schärft.",
   "owner": {
-    "name": "Mats Dagott"
+    "name": "MatsLuca"
   },
   "plugins": [
     {
       "name": "mats-tools",
       "description": "Mats' Werkzeugkasten für Claude Code — Commands, Agent und Skills für Git-Workflow, Wissensarbeit, CLAUDE.md-Pflege und Maschinen-Setup, plus der Loop (/optimieren, /neudenken), der sie schärft. Liste: README.md.",
       "author": {
-        "name": "Mats Dagott"
+        "name": "MatsLuca"
       },
       "category": "productivity",
       "source": "./mats-tools"
