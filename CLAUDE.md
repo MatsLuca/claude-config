@@ -187,7 +187,7 @@ Abonnenten-Features, ihr Setup nur nicht brechen.
             `fragen.md` gestrichen (in den Transkripten einmal gelesen). Belege: 8 Modell-Starts seit Oktober, getippt nur im
             September. Native Fälle ×3 vorher → nachher: `42-idee` 1/3 → 3/3, `42-gross` 0/3 → 3/3, `42-jetzt` 1/3 → 3/3,
             `42-auftrag` 3/3 → 3/3.
-      - [ ] **42 neu** (Abnahme Nutzung, bis 03.12.): gemessen ist nur headless. Offen ist der erste echte Lauf an einem
+      - [x] **42 neu** (Nutzung abgenommen 04.12., Einsätze in 6 Projekten seit 19.11.): gemessen war nur headless. Offen ist der erste echte Lauf an einem
             großen Vorhaben — kommt nach dem Befund die Etappenliste, dann eine Frage je Antwort? — und ein Lauf, in dem
             mitten im Gespräch ein Fakt fehlt (sucht ein Subagent, ohne dass die Erörterung wartet?). Der Skill hat 114
             Zeilen; kürzen nur mit Eval-Beleg (`--case '42-*'`, ein Durchgang kostet rund 2,50 $).
