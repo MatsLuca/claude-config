@@ -51,7 +51,14 @@ if [ -f "$HOME/.cache/mats-tools/plugin-neu" ]; then
 elif [ "${MATS_TOOLS_FRISCH:-0}" = 1 ]; then
   echo "🔄 mats-tools frisch synchronisiert (Update $_mt_upd)."
 else
-  _mt_sync=$(sh "${MATS_TOOLS_DIR:-$(_mats_tools_dir)}/shell/sync.sh" --age 2>/dev/null)
+  _mt_stamp="$HOME/.cache/mats-tools/sync.stamp"
+  _mt_sync=""
+  if [ -f "$_mt_stamp" ]; then
+    _mt_sts=$(stat -c %Y "$_mt_stamp" 2>/dev/null || stat -f %m "$_mt_stamp" 2>/dev/null)
+    [ -n "$_mt_sts" ] && _mt_sync=$(( $(date +%s) - _mt_sts ))
+    unset _mt_sts
+  fi
+  unset _mt_stamp
   if [ -n "$_mt_sync" ] && [ "$_mt_sync" -lt 600 ]; then
     echo "🔄 mats-tools (Update $_mt_upd · Sync $(_mats_tools_vor "$_mt_sync"))."
   else
