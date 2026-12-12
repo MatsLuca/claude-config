@@ -111,10 +111,10 @@ esac
 # --- glyph set (UTF-8 vs ASCII fallback) -------------------------------------
 if [ "$UNICODE" = 1 ]; then
   G_FILL='█'; G_EMPTY='░'; G_SEP='·'; G_BR='⎇'; G_REL='⟳'
-  G_D='Δ'; G_SUM='Σ'; G_OK='✓'; G_NORE='∅'; G_EUR='€'; G_DOWN='↓'
+  G_D='Δ'; G_SUM='Σ'; G_OK='✓'; G_NORE='∅'; G_EUR='€'; G_DOWN='↓'; G_UP='↑'
 else
   G_FILL='#'; G_EMPTY='-'; G_SEP='|'; G_BR='br'; G_REL='~'
-  G_D='d'; G_SUM='sum'; G_OK='ok'; G_NORE='no'; G_EUR='EUR'; G_DOWN='v'
+  G_D='d'; G_SUM='sum'; G_OK='ok'; G_NORE='no'; G_EUR='EUR'; G_DOWN='v'; G_UP='^'
 fi
 
 # --- per-metric identity colors (256-color) ----------------------------------
@@ -448,11 +448,11 @@ fi
 # --- git: lokaler Stand vs. letzter Push (upstream), 5 s gecacht -------------
 git_str=""
 if [ "$O_GIT" = 1 ] && [ -n "$cwd" ]; then
-  _git_hit=0; _g_is=0; branch=''; _g_up=0; behind=0; files=0; ins=0; del=0; untracked=0
+  _git_hit=0; _g_is=0; branch=''; _g_up=0; behind=0; ahead=0; files=0; ins=0; del=0; untracked=0
   _gc_file=""
   if [ "$CACHE_OK" = 1 ]; then
     set -- $(printf '%s' "$cwd" | cksum)
-    _gc_file="$CACHE_ROOT/git-${1}-${2}.cache"
+    _gc_file="$CACHE_ROOT/git-v2-${1}-${2}.cache"
     if [ -r "$_gc_file" ]; then
       {
         read -r _gc_ts
@@ -460,6 +460,7 @@ if [ "$O_GIT" = 1 ] && [ -n "$cwd" ]; then
         read -r branch
         read -r _g_up
         read -r behind
+        read -r ahead
         read -r files
         read -r ins
         read -r del
@@ -471,7 +472,7 @@ if [ "$O_GIT" = 1 ] && [ -n "$cwd" ]; then
   fi
 
   if [ "$_git_hit" = 0 ]; then
-    _g_is=0; branch=''; _g_up=0; behind=0; files=0; ins=0; del=0; untracked=0
+    _g_is=0; branch=''; _g_up=0; behind=0; ahead=0; files=0; ins=0; del=0; untracked=0
     if git -C "$cwd" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       _g_is=1
       branch=$(git -C "$cwd" branch --show-current 2>/dev/null)
@@ -493,10 +494,8 @@ if [ "$O_GIT" = 1 ] && [ -n "$cwd" ]; then
 
         set -- $(git -C "$cwd" rev-list --left-right --count '@{u}...HEAD' 2>/dev/null)
         behind=${1:-0}
-
-        diffbase=$(git -C "$cwd" merge-base HEAD '@{u}' 2>/dev/null)
-        [ -z "$diffbase" ] && diffbase='@{u}'
-        shortstat=$(git -C "$cwd" diff --shortstat "$diffbase" 2>/dev/null)
+        ahead=${2:-0}
+        shortstat=$(LC_ALL=C git -C "$cwd" diff --shortstat HEAD 2>/dev/null)
         # shortstat ohne grep-Forks parsen: " 2 files changed, 9 insertions(+), 5 deletions(-)"
         _prev=""
         for _tok in $shortstat; do
@@ -512,8 +511,8 @@ if [ "$O_GIT" = 1 ] && [ -n "$cwd" ]; then
       fi
     fi
     if [ -n "$_gc_file" ]; then
-      printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' \
-        "$NOW" "$_g_is" "$branch" "$_g_up" "$behind" "$files" "$ins" "$del" "$untracked" \
+      printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' \
+        "$NOW" "$_g_is" "$branch" "$_g_up" "$behind" "$ahead" "$files" "$ins" "$del" "$untracked" \
         > "${_gc_file}.tmp.$$" 2>/dev/null && mv "${_gc_file}.tmp.$$" "$_gc_file" 2>/dev/null
     fi
   fi
@@ -521,9 +520,10 @@ if [ "$O_GIT" = 1 ] && [ -n "$cwd" ]; then
   if [ "$_g_is" = 1 ]; then
     git_str="${sep}${GIT_C}${G_BR} ${branch}${RST}"
     if [ "$_g_up" = 1 ]; then
+      [ "$ahead" -gt 0 ] && git_str="${git_str} ${DIFF_C}${G_UP}${ahead}${RST}"
       [ "$behind" -gt 0 ] && git_str="${git_str} ${ALERT}${G_DOWN}${behind}${RST}"
       if [ "$files" -eq 0 ] && [ "$untracked" -eq 0 ]; then
-        [ "$behind" -eq 0 ] && git_str="${git_str} ${DIM}${G_OK} synced${RST}"
+        [ "$behind" -eq 0 ] && [ "$ahead" -eq 0 ] && git_str="${git_str} ${DIM}${G_OK} synced${RST}"
       else
         git_str="${git_str} ${DIFF_C}${G_D}${files}${RST} ${GIT_C}+${ins}${RST}${DIM}/${RST}${DEL_C}-${del}${RST}"
         [ "$untracked" -gt 0 ] && git_str="${git_str} ${DIM}+${untracked} neu${RST}"
